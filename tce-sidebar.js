@@ -246,24 +246,29 @@ if(!mk()){let n=0;const t=setInterval(()=>{if(mk()||++n>20)clearInterval(t)},150
 (function(){
 const rail=document.querySelector('aside.rail'),wrap=document.querySelector('.wrap');if(!rail||!wrap)return;
 const bar=document.createElement('div');bar.className='mb-top';
-bar.innerHTML='<button type="button" class="mb-ham" aria-label="Open settings" aria-expanded="false" aria-controls="mbRail"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b class="mb-tt">LoyalKit</b><button type="button" class="mb-set">設定</button>';
+bar.innerHTML='<button type="button" class="mb-ham" aria-label="Open settings" aria-expanded="false" aria-controls="mbRail"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b class="mb-tt">LoyalKit</b>';
 wrap.insertBefore(bar,wrap.firstChild);
 const dim=document.createElement('div');dim.className='mb-dim';document.body.appendChild(dim);
 const hd=document.createElement('div');hd.className='mb-rh';hd.innerHTML='<b>設定</b><button type="button" class="mb-x" aria-label="Close settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
 rail.insertBefore(hd,rail.firstChild);rail.id=rail.id||'mbRail';
-const mq=window.matchMedia('(max-width:900px)');const ham=bar.querySelector('.mb-ham');
+const mq=window.matchMedia('(max-width:900px)');
+/* no pinch / double-tap zoom on phones */
+(function(){let m=document.querySelector('meta[name="viewport"]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m)}m.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover');
+ ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});})();const ham=bar.querySelector('.mb-ham');
 const set=o=>{document.documentElement.classList.toggle('mb-open',o);ham.setAttribute('aria-expanded',String(o));if(o){rail.scrollTop=0;setTimeout(()=>hd.querySelector('.mb-x').focus(),50)}};
-ham.addEventListener('click',()=>set(true));bar.querySelector('.mb-set').addEventListener('click',()=>set(true));
+ham.addEventListener('click',()=>set(true));
 hd.querySelector('.mb-x').addEventListener('click',()=>set(false));dim.addEventListener('click',()=>set(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('mb-open')&&!document.querySelector('dialog[open]'))set(false)});
 mq.addEventListener&&mq.addEventListener('change',()=>{if(!mq.matches)set(false)});
 const st=document.createElement('style');st.textContent=`
 .mb-top,.mb-dim,.mb-rh{display:none}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:900px){input,select,textarea{font-size:16px!important}}
 @media (max-width:900px){
  .mb-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:900;margin:0 -20px 14px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:color-mix(in srgb,var(--bg,#F4F3EF) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
  .mb-ham{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
  .mb-tt{font-size:17px;letter-spacing:-.01em}
- .mb-set{margin-left:auto;font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
  .pg-top .eyebrow,.pg-top h1,.pg-top .lede{display:none}
  .pg-top{gap:8px}
  .modebar{gap:6px}
@@ -278,10 +283,13 @@ const st=document.createElement('style');st.textContent=`
  .mb-dim{display:block;position:fixed;inset:0;z-index:999;background:rgba(20,20,20,.4);opacity:0;pointer-events:none;transition:opacity .2s}
  html.mb-open .mb-dim{opacity:1;pointer-events:auto}
  html.mb-open,html.mb-open body{overflow:hidden}
- [data-mode="merchant"] .rb-nav{top:calc(env(safe-area-inset-top,0px) + 66px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+ [data-mode="merchant"] .maincol .rb-nav{position:sticky!important;top:calc(env(safe-area-inset-top,0px) + 66px)!important;z-index:850!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
  [data-mode="merchant"] .rb-nav::-webkit-scrollbar{display:none}
+ [data-mode="merchant"] .rb-group{scroll-margin-top:130px!important}
  [data-mode="merchant"] .rb-nav .chip{white-space:nowrap;flex-shrink:0}
 }
 @media (prefers-reduced-motion:reduce){aside.rail{transition:none!important}}
 `;document.head.appendChild(st);
 })();
+/* mobile: keep the active group chip visible in the sticky nav */
+(function(){const nav=document.querySelector('.rb-nav');if(!nav)return;new MutationObserver(()=>{if(!window.matchMedia('(max-width:900px)').matches)return;const c=nav.querySelector('[aria-current="true"]');if(c){const l=c.offsetLeft-nav.clientWidth/2+c.offsetWidth/2;nav.scrollTo({left:l,behavior:'smooth'})}}).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-current']})})();

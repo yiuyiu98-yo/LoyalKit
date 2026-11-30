@@ -2306,9 +2306,7 @@ document.addEventListener('tce-logo-clear',()=>{say('');set(null)});
 [data-mode="merchant"] .rb-group{scroll-margin-top:72px}
 </style>
 <script>(function(){const nav=document.getElementById('rbNav');if(!nav)return;
-function spy(){const as=[...nav.querySelectorAll('a[href^="#"]')];if(!as.length)return;let cur=as[0];const y=nav.getBoundingClientRect().bottom+24;
-as.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t&&t.getBoundingClientRect().top<=y)cur=a});
-as.forEach(a=>a.setAttribute('aria-current',String(a===cur)))}
+function spy(){const as=[...nav.querySelectorAll('a[href^="#"]')];if(!as.length)return;let cur=as[0],best=-1;const nb=nav.getBoundingClientRect().bottom,vb=innerHeight; as.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;const r=t.getBoundingClientRect();const ov=Math.min(vb,r.bottom)-Math.max(nb,r.top);if(ov>best){best=ov;cur=a}}); as.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t){const d=t.getBoundingClientRect().top-nb;if(d>-30&&d<90)cur=a}}); as.forEach(a=>a.setAttribute('aria-current',String(a===cur)))}
 addEventListener('scroll',spy,{passive:true});document.addEventListener('scroll',spy,{passive:true,capture:true});setTimeout(spy,500);setInterval(spy,1500)})();</script>
 <style>.ms-hint,.ms-mode{display:none!important}</style>
 </body></html>
