@@ -258,7 +258,10 @@ WP.stage=function(){
  WP.fit();if(typeof render==='function'&&window.__wpReady)render();
 };
 /* zoom each 375px screen to its phone */
-WP.fit=function(){document.querySelectorAll('.screen .wp').forEach(w=>{const s=w.parentElement;const W=s.clientWidth||272,H=s.clientHeight||620;const z=W/375;w.style.zoom=z;w.style.height=(H/z)+'px'})};
+WP.fit=function(){const mob=window.matchMedia('(max-width:900px)').matches;document.querySelectorAll('.screen .wp').forEach(w=>{const s=w.parentElement;const W=s.clientWidth||272,H=s.clientHeight||620;const z=W/375;w.style.height=(H/z)+'px';
+ if(mob){w.style.zoom='';w.style.transform='scale('+z+')';w.style.transformOrigin='0 0';w.style.marginBottom=(H-H/z)+'px';w.style.marginRight=(W-375)+'px';w.dataset.sc=z}
+ else{w.style.transform='';w.style.transformOrigin='';w.style.marginBottom='';w.style.marginRight='';w.style.zoom=z;delete w.dataset.sc}})};
+window.addEventListener('resize',()=>{clearTimeout(WP._ft);WP._ft=setTimeout(()=>WP.fit(),120)});
 addEventListener('resize',()=>WP.fit());
 
 /* ---------- Wallet Pass settings (replaces App settings) ---------- */
@@ -411,7 +414,7 @@ dialog.sub-dlg.wl-dlg{width:min(880px,calc(100vw - 32px))!important;max-width:no
  WP.openLanding=()=>{open()};
  let drag=null;
  document.addEventListener('pointerdown',e=>{if(!e.target.closest)return;
-  if(mode==='photo'&&e.target.closest('#wlWrap')){const w=$('wlCanvas').querySelector('.wp');const z=parseFloat(w&&w.style.zoom)||1;drag={mode:'photo',x:e.clientX,y:e.clientY,z,px:L.px,py:L.py};e.preventDefault();return}
+  if(mode==='photo'&&e.target.closest('#wlWrap')){const w=$('wlCanvas').querySelector('.wp');const z=parseFloat(w&&w.style.zoom)||parseFloat(w&&w.dataset.sc)||1;drag={mode:'photo',x:e.clientX,y:e.clientY,z,px:L.px,py:L.py};e.preventDefault();return}
   if(e.target.id==='wlHd'&&sel){const t=$('wlCanvas').querySelector(sel==='l'?'.wp-hlogo':'.wp-htx');drag={mode:'size',k:sel,x:e.clientX,y:e.clientY,o:sel==='l'?L.ls:L.ts,w:t.getBoundingClientRect().width};e.preventDefault();return}
   const t=e.target.closest('#wlCanvas [data-drag],#ph-perks [data-drag]');
   if(!t){if(e.target.closest('#wlWrap')){sel=null;WP._wlBox()}return}
