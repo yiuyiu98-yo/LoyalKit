@@ -10,7 +10,7 @@ function sat(h){const [r,g,b]=hexRgb(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math
 const dist=(a,b)=>{const x=hexRgb(a),y=hexRgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
 const on=(c,dark)=>contrast(c,'#FFFFFF')>=contrast(c,dark)?'#FFFFFF':dark;
 
-const SLOTS=[['Logo',[['logo','Logo']]],['Landing',[['hero','Landing background']]],['Membership card',[['strip','Card image']]],['Redeem Rewards',[['r1','Reward 1'],['r2','Reward 2'],['r3','Reward 3']]],["What's New",[['n1','News 1'],['n2','News 2']]]];
+const SLOTS=[['Logo',[['logo','Logo']]],['Landing',[['hero','Landing background']]],['Membership card',[['strip','Card image']]],['Redeem Rewards',[['r1','Reward 1'],['r2','Reward 2'],['r3','Reward 3']]],["What's New",[['n1','News 1'],['n2','News 2']]],['Packages',[['pkt','Upgrade Tier'],['pkv','Buy Voucher Set'],['pkc','Top Up Now']]]];
 const W={src:'url',pal:null,logo:null,imgs:[],schemes:[],pick:0,slots:{},sel:null,domain:'',step:1,orig:new Map(),site:null,skipSave:false,saved:false};
 const CONSENT='I confirm we own these images or have permission to use them in our app.';
 const API=window.TCE_API=window.TCE_API||{auto:'',storage:{}};
@@ -198,8 +198,8 @@ function doApply(){
   const s=W.schemes[W.pick];if(!W.imgOnly)cfg={...cfg,...s.c,base:'web'};
   const S=W.slots,set=(k,fn)=>{if(S[k]&&!(W.imgOnly&&W.seed&&W.seed[k]===S[k]))fn(S[k])};
   set('p1',u=>{IMG.promo1=u;IMG2.promoA=u});set('p2',u=>{IMG.promo2=u;IMG2.promoB=u});set('p3',u=>{IMG.promo3=u;IMG2.promoC=u});set('m1',u=>IMG.mthumb=u);set('m2',u=>IMG.mthumb2=u);set('ab',u=>{(window.__infoImg=window.__infoImg||{}).about=u});set('fq',u=>{(window.__infoImg=window.__infoImg||{}).faq=u});
-  set('hero',u=>{IMG.hero=u;if(window.WP){WP.heroOverride=null;try{localStorage.removeItem('tce-wp-hero')}catch(e){}WP.loadHeroDims&&WP.loadHeroDims()}});set('strip',u=>{IMG.strip=u;if(window.WP){WP.stripOverride=null;try{localStorage.removeItem('tce-wp-strip')}catch(e){}WP._cbAfterSet&&WP._cbAfterSet()}});set('n1',u=>IMG.news1=u);set('n2',u=>IMG.news2=u);set('n3',u=>IMG.news3=u);
-  set('pk',u=>{IMG2.vthumb=u;IMG2.voucher=u});window.__egImg=S.eg||null;
+  set('hero',u=>{IMG.hero=u;if(window.WP){WP.heroOverride=null;try{localStorage.removeItem('tce-wp-hero')}catch(e){}WP.loadHeroDims&&WP.loadHeroDims()}});set('strip',u=>{IMG.strip=u;if(window.WP){WP.stripOverride=null;try{localStorage.removeItem('tce-wp-strip')}catch(e){}WP._cbAfterSet&&WP._cbAfterSet();setTimeout(()=>{WP.reloadStrip&&WP.reloadStrip()},0)}});set('n1',u=>IMG.news1=u);set('n2',u=>IMG.news2=u);set('n3',u=>IMG.news3=u);
+  set('pk',u=>{IMG2.vthumb=u;IMG2.voucher=u});['pkv','pkt','pkc'].forEach(k=>set(k,u=>{(window.__pkImg=window.__pkImg||{})[k.slice(2)]=u}));window.__egImg=S.eg||null;
   ['r1','r2','r3','r4'].forEach((k,i)=>set(k,u=>IMG2['t'+(i+1)]=u));
   window.__logo=S.logo||null;if(S.logo&&window.__userLogo)document.dispatchEvent(new Event('tce-logo-clear'));
   {const sn=((W.site&&W.site.name)||'').split(/\s+[|–—·:-]\s+|\s*\|\s*/)[0].trim();const n=(W.domain||'').replace(/^www\./,'').split('.')[0];const nm=(sn&&sn.length<=40)?sn:(n?n.charAt(0).toUpperCase()+n.slice(1):'');if(nm){window.__brandName=nm;if(window.WP&&WP.setName)WP.setName(nm)}}
@@ -223,7 +223,7 @@ const st=document.createElement('style');st.textContent='.wz-reedit{display:flex
 op.after(b);
 $('#wzApply').addEventListener('click',()=>{W.pendingApply=true});
 dlg.addEventListener('close',()=>{if(W.pendingApply&&Object.keys(W.slots||{}).length){W.applied=true;b.hidden=false}W.pendingApply=false});
-b.addEventListener('click',()=>{if(!W.applied){W.imgOnly=true;W.schemes=[{c:{}}];W.pick=0;const cur={};try{cur.hero=WP.heroOverride||IMG.hero;cur.strip=WP.stripSrc();cur.n1=IMG.news1;cur.n2=IMG.news2;cur.r1=IMG2.t1;cur.r2=IMG2.t2;cur.r3=IMG2.t3;if(window.__logo)cur.logo=window.__logo}catch(e){}Object.keys(cur).forEach(k=>{if(cur[k]&&!W.slots[k])W.slots[k]=cur[k]});W.seed={...W.slots};W.imgs=[...new Set([...W.imgs,...Object.values(W.slots)])];}W.sel=null;renderImages();try{updSave()}catch(e){}show(3);dlg.showModal()});
+b.addEventListener('click',()=>{if(!W.applied){W.imgOnly=true;W.schemes=[{c:{}}];W.pick=0;const cur={};try{cur.hero=WP.heroOverride||IMG.hero;if(window.__pkImg){cur.pkv=window.__pkImg.v;cur.pkt=window.__pkImg.t;cur.pkc=window.__pkImg.c}cur.strip=WP.stripSrc();cur.n1=IMG.news1;cur.n2=IMG.news2;cur.r1=IMG2.t1;cur.r2=IMG2.t2;cur.r3=IMG2.t3;if(window.__logo)cur.logo=window.__logo}catch(e){}Object.keys(cur).forEach(k=>{if(cur[k]&&!W.slots[k])W.slots[k]=cur[k]});W.seed={...W.slots};W.imgs=[...new Set([...W.imgs,...Object.values(W.slots)])];}W.sel=null;renderImages();try{updSave()}catch(e){}show(3);dlg.showModal()});
 })();
 
 /* ---- slot edit: crop / replace ---- */
