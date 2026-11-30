@@ -40,7 +40,7 @@ aside.rail>*{flex-shrink:0}
 .sb-link>summary{list-style:none;cursor:pointer;font-size:12px;color:var(--fg);text-decoration:underline;text-underline-offset:2px}
 .sb-link>summary::-webkit-details-marker{display:none}
 .sb-link[open]>summary{margin-bottom:8px}
-aside.rail>#subOpen{position:sticky;bottom:0;z-index:3;box-shadow:0 -10px 16px var(--bg,#fff)}
+aside.rail>#subOpen,#subOpen{display:none!important}
 aside.rail>.divider{display:none!important}
 .tb-rl{display:flex;gap:8px;align-items:center}
 .tb-rl .rl-ic{white-space:nowrap;flex:0 0 auto!important;font:inherit;font-size:13px;font-weight:500;min-height:40px!important;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);gap:7px}
@@ -51,6 +51,8 @@ aside.rail>.divider{display:none!important}
 .tb-pfw .rl-pf .rl-row{display:flex;gap:8px;align-items:center}
 .tb-pfw .rl-msg{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
 .sb-fl{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--fg)}.sb-fl input{font:inherit;font-weight:400;font-size:14px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg)}.sb-fl input:focus{outline:2px solid var(--fg);outline-offset:-1px}.sb-name .hint{margin:0}.sb-fl>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sb-logos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sb-lg{display:flex;flex-direction:column;gap:4px;min-width:0}.sb-lg b{font-size:12.5px;font-weight:600}.sb-lg small{font-size:11px;color:var(--muted);line-height:1.3;min-height:28px}.sb-lgbox{all:unset;box-sizing:border-box;cursor:pointer;height:64px;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;padding:8px;margin-top:4px;background:#F1F2F7;color:#888}.sb-lg[data-lv=light] .sb-lgbox{background:#2B2B2B;color:#bbb}.sb-lgbox img{max-width:100%;max-height:44px;object-fit:contain}.sb-lg.def .sb-lgbox img{opacity:.55}.sb-lgbox:hover{border-color:var(--fg)}.sb-lgrow{display:flex;gap:6px;margin-top:4px}.sb-lgrow .btn{flex:1;min-width:0;min-height:30px;font-size:12px;padding:0 6px;border-radius:8px}.sb-lgrow .btn[hidden]{display:none}
+.sb-rg{display:grid;grid-template-columns:1fr 44px;align-items:center;gap:10px}.sb-rg input{width:100%;accent-color:var(--fg)}.sb-rg output{font:11px var(--f-mono,monospace);color:var(--muted);text-align:right}.sb-al .hint{margin:0}
 .pair-alert,.rl-ck,#rlBadge,.pair-prev small{display:none!important}.pair-prev[data-grade]{box-shadow:inset 0 0 0 1px var(--line)!important}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -89,7 +91,7 @@ if(checks){const e=checks.querySelector('.eyebrow');if(e)e.classList.add('sb-hid
 /* merchant name */
 const NK='tce-wp-name';
 const nameBox=document.createElement('div');nameBox.className='am-panel sb-name';
-nameBox.innerHTML='<label class="sb-fl"><span>商戶名稱</span><input type="text" id="wpName" maxlength="40" placeholder="RAW JUICY" autocomplete="off" spellcheck="false"></label><p class="hint">會顯示喺會員卡同錢包卡上面。用「Import from website」會自動填入網站名稱。</p>';
+nameBox.innerHTML='<label class="sb-fl"><span>商戶名稱</span><input type="text" id="wpName" maxlength="40" placeholder="RAW JUICY" autocomplete="off" spellcheck="false"></label><p class="hint">會顯示喺會員卡同錢包卡上面。用「Import from website」會自動填入網站名稱。</p>'+'<div class="sb-logos">'+['dark','light'].map(v=>'<div class="sb-lg" data-lv="'+v+'"><b>'+(v==='dark'?'Logo Dark':'Logo Light')+'</b><small>'+(v==='dark'?'用喺淺色底':'用喺深色底或者相片上面')+'</small><button type="button" class="sb-lgbox" aria-label="Upload '+(v==='dark'?'Logo Dark':'Logo Light')+'"></button><span class="sb-lgrow"><button type="button" class="btn sb-lgup">上載</button><button type="button" class="btn sb-lgrm">移除</button></span><input type="file" accept=".svg,.png,.jpg,.jpeg,image/svg+xml,image/png,image/jpeg" hidden></div>').join('')+'</div><p class="sub-warn" id="sbLgMsg" hidden></p>';
 const nIn=nameBox.querySelector('#wpName');
 const getN=()=>{try{return localStorage.getItem(NK)||''}catch(e){return''}};
 const applyN=(v,save)=>{v=(v||'').trim();if(save){try{v?localStorage.setItem(NK,v):localStorage.removeItem(NK)}catch(e){}}window.__brandName=v||null;if(document.activeElement!==nIn)nIn.value=v;if(typeof window.render==='function')window.render()};
@@ -97,12 +99,38 @@ nIn.addEventListener('input',()=>applyN(nIn.value,true));
 if(window.WP){WP.reloadName=()=>applyN(getN(),false);WP.setName=v=>applyN(v,true)}
 nIn.value=getN();if(nIn.value){window.__brandName=nIn.value;setTimeout(()=>{if(getN())applyN(getN(),false)},0);setTimeout(()=>{if(getN()&&window.__brandName!==getN())applyN(getN(),false)},600)}
 
+/* Logo Dark / Logo Light */
+const LGK={dark:'tce-logo',light:'tce-logo-light'};
+const okLg=u=>/^data:image\/(svg\+xml|png|jpeg);base64,/.test(u||'');
+const lgGet=v=>v==='dark'?(window.__userLogo||null):(window.__logoLight||null);
+const lgMsg=nameBox.querySelector('#sbLgMsg');const lgSay=t=>{lgMsg.hidden=!t;lgMsg.textContent=t||''};
+const lgSet=(v,u)=>{if(v==='dark')window.__userLogo=u||null;else window.__logoLight=u||null;try{u?localStorage.setItem(LGK[v],u):localStorage.removeItem(LGK[v])}catch(e){lgSay('圖片太大，未能儲存喺瀏覽器。')}lgPaint();if(typeof window.render==='function')window.render();window.WP&&WP.applyLogoV&&WP.applyLogoV()};
+function lgPaint(){nameBox.querySelectorAll('.sb-lg').forEach(el=>{const v=el.dataset.lv,u=lgGet(v),shown=u||(v==='dark'?window.__logoDarkSrc:null);const bx=el.querySelector('.sb-lgbox'),nh=shown?'<img src="'+shown+'" alt="">':'<span>＋</span>';if(bx.dataset.s!==(shown||'')){bx.innerHTML=nh;bx.dataset.s=shown||''}el.querySelector('.sb-lgrm').hidden=!u;el.querySelector('.sb-lgup').textContent=u?'更換':'上載';el.classList.toggle('def',!u)})}
+nameBox.querySelectorAll('.sb-lg').forEach(el=>{const v=el.dataset.lv,f=el.querySelector('input[type=file]');const pick=()=>{f.value='';f.click()};
+ el.querySelector('.sb-lgbox').addEventListener('click',pick);el.querySelector('.sb-lgup').addEventListener('click',pick);el.querySelector('.sb-lgrm').addEventListener('click',()=>{lgSay('');lgSet(v,null)});
+ f.addEventListener('change',()=>{const x=f.files[0];if(!x)return;const ext=(x.name.split('.').pop()||'').toLowerCase();const type=['image/svg+xml','image/png','image/jpeg'].includes(x.type)?x.type:ext==='svg'?'image/svg+xml':ext==='png'?'image/png':/^jpe?g$/.test(ext)?'image/jpeg':'';
+  if(!type)return lgSay('請用 SVG、PNG 或者 JPG。');if(x.size>2e6)return lgSay('檔案大過 2MB，請用細啲嘅檔案。');const rd=new FileReader();rd.onload=()=>{lgSay('');lgSet(v,String(rd.result).replace(/^data:[^;,]*/,'data:'+type))};rd.readAsDataURL(x)})});
+try{const u=localStorage.getItem(LGK.light);if(okLg(u))window.__logoLight=u}catch(e){}
+if(window.WP){const _rn=WP.reloadName;WP.reloadName=()=>{try{const d=localStorage.getItem(LGK.dark),l=localStorage.getItem(LGK.light);window.__userLogo=okLg(d)?d:null;window.__logoLight=okLg(l)?l:null}catch(e){}lgPaint();_rn&&_rn()}}
+setTimeout(lgPaint,0);setTimeout(()=>{lgPaint();window.WP&&WP.applyLogoV&&WP.applyLogoV()},700);
+
+/* Apple Wallet card logo size */
+const ALK='tce-wp-aplogo';
+const alBox=document.createElement('div');alBox.className='am-panel sb-al sb-sep';
+alBox.innerHTML='<span class="sb-sub">卡面 Logo 大小</span><label class="sb-rg"><input type="range" id="apLgS" min="50" max="140" step="1" aria-label="Card logo size"><output id="apLgSo"></output></label><p class="hint">只影響 Apple Wallet 卡面。</p>';
+const alIn=alBox.querySelector('#apLgS'),alOut=alBox.querySelector('#apLgSo');
+const alGet=()=>{let v=100;try{v=+localStorage.getItem(ALK)||100}catch(e){}return Math.max(50,Math.min(140,v))};
+const alApply=v=>{document.documentElement.style.setProperty('--ap-lgs',String(v/100));alIn.value=v;alOut.textContent=v+'%'};
+alIn.addEventListener('input',()=>{const v=+alIn.value;try{localStorage.setItem(ALK,String(v))}catch(e){}alApply(v)});
+alApply(alGet());
+if(window.WP){const _rn2=WP.reloadName;WP.reloadName=()=>{alApply(alGet());_rn2&&_rn2()}}
+
 /* sections */
 const SEC=[
  {k:'start',t:'快速開始',d:'由網站匯入顏色同圖片，或者揀 Preset',els:[imp,presetBox]},
- {k:'name',t:'商戶名稱',d:'',els:[nameBox]},
+ {k:'name',t:'商戶名稱同 Logo',d:'',els:[nameBox]},
  {k:'colour',t:'品牌顏色',d:'Brand、Card 顏色',els:[fields]},
- {k:'wallet',t:'Wallet Pass 設定',d:'',els:[wallet,wPair,cbImg]},
+ {k:'wallet',t:'Wallet Pass 設定',d:'',els:[wallet,wPair,cbImg,alBox]},
  {k:'stamp',t:'Stamp',d:'',els:[stamp]},
  {k:'landing',t:'Landing & Sign-in',d:'登入方式、背景相、Logo 同文字',els:[signBox,landing]}
 ].filter(s=>s.els.some(Boolean));
@@ -142,7 +170,7 @@ function upd(){
  const CK=window.__lastChecks||[],fix=CK.filter(x=>x[1]==='FIX').length,warn=CK.filter(x=>x[1]==='WARN').length;
  if(0)setSum('check',fix?`<em class="bad">${fix} 項要改</em>`:warn?`<em class="warn">${warn} 項要留意</em>`:`<em class="ok">OK</em>`,'文字同背景嘅對比度');
 }
-const _r=window.render;if(typeof _r==='function'){window.render=function(){const x=_r.apply(this,arguments);try{upd()}catch(e){}return x}}
+const _r=window.render;if(typeof _r==='function'){window.render=function(){const x=_r.apply(this,arguments);try{upd();window.WP&&WP.applyLogoV&&WP.applyLogoV();lgPaint()}catch(e){}return x}}
 rail.addEventListener('click',()=>setTimeout(upd,0));rail.addEventListener('input',()=>setTimeout(upd,0));
 upd();setTimeout(upd,300);
 })();

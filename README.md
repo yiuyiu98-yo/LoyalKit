@@ -70,4 +70,4 @@ brands/<網域>/<id>.json      ← 4 組顏色 + 圖片連結 + 授權確認
 
 ## 更新前端
 
-前端由 Claude 輸出，直接用新版 zip 入面嘅 `index.html`、`*.js` 同 `stand.webp` 覆蓋舊檔就得，`api/`、`package.json` 同 `vercel.json` 唔使改。
+用新版 zip 入面嘅 `index.html`、`*.js` 同 `stand.webp` 覆蓋舊檔就得，`api/`、`package.json` 同 `vercel.json` 唔使改。

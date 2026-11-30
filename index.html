@@ -1556,7 +1556,7 @@ function derive(c){
   add(APP,'surface.brand-subtle',over(B,W,0.08),'brand.bg @ 8% over white','狀態 badge 底');
   add(APP,'text.primary',K,'= content.text','標題、內文');
   add(APP,'text.secondary',over(K,N,0.72),'content.text @ 72%','說明文字');
-  add(APP,'text.tertiary',over(K,N,0.5),'content.text @ 50%','meta、placeholder');
+  add(APP,'text.tertiary',over(K,(()=>{const c=hex2rgb(N),m=(c[0]+c[1]+c[2])/3;return rgb2hex([m,m,m])})(),0.518),'content.text @ 51.8% (neutral)','meta、placeholder');
   add(APP,'text.brand',B,'= brand.bg','連結、積分、重點字');
   add(APP,'text.on-brand',Bf,'= brand.on','實心 badge 文字');
   add(APP,'text.on-inverse',Af,'= brand.on','色塊上文字');
@@ -2091,7 +2091,7 @@ function render(){
   const d=derive(cfg);
   setVars(d);
   document.querySelectorAll('.app.plain').forEach(el=>el.style.setProperty('--c-background-page',canvasMode==='rule'?d.map['background.plain']:d.map['background.page']));
-  const LOGO=window.__userLogo||window.__logo||(cfg.base==='illy'?IMG.logo:IMG.wplogo);document.querySelectorAll('.js-logo').forEach(lg=>lg.innerHTML=LOGO?`<img src="${LOGO}" alt="">`:'logo');
+  const LOGO=window.__userLogo||window.__logo||(cfg.base==='illy'?IMG.logo:IMG.wplogo);window.__logoDarkSrc=LOGO;document.querySelectorAll('.js-logo').forEach(lg=>lg.innerHTML=LOGO?`<img src="${LOGO}" alt="">`:'logo');
   document.querySelectorAll('.js-infoimg').forEach(e=>{const u=(window.__infoImg||{})[e.dataset.k];e.innerHTML=u?`<img src="${u}" alt="">`:'<span class="js-brandimg"></span>'});
   document.querySelectorAll('.js-brandimg').forEach(e=>e.innerHTML=LOGO?`<img src="${LOGO}" alt="">`:'logo');
   document.querySelectorAll('.js-brandname').forEach(e=>e.textContent=window.__brandName||'RAW JUICY');
@@ -2182,7 +2182,7 @@ surface.brand              brand.bg
 surface.brand-subtle       over(brand.bg, white, 8%)
 text.primary               content.text
 text.secondary             over(content.text, content.bg, 72%)
-text.tertiary              over(content.text, content.bg, 50%)
+text.tertiary              over(content.text, neutral(content.bg), 51.8%)
 text.brand / icon.brand    brand.bg
 text.on-brand              brand.on
 text.on-inverse            brand.on

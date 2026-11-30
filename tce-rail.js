@@ -95,7 +95,7 @@ undoBtn.addEventListener('click',()=>{if(!H.length)return;skip=true;cfg=JSON.par
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)){if(H.length){e.preventDefault();undoBtn.click()}}});
 
 /* ---------- 4. Brand profiles ---------- */
-const PK='tce-wp-profiles',APPK=['tce-wp-p','tce-wp-l','tce-wp-r','tce-wp-land','tce-wp-hero','tce-wp-stamp','tce-wp-strip','tce-wp-strippos','tce-wp-pkg','tce-wp-stampcfg','tce-wp-name'],MKK=['tce-wpmk-tab','tce-wpmk-res','tce-wpmk-fmt','tce-wpmk-texts','tce-wpmk-custom'];
+const PK='tce-wp-profiles',APPK=['tce-wp-p','tce-wp-l','tce-wp-r','tce-wp-land','tce-wp-hero','tce-wp-stamp','tce-wp-strip','tce-wp-strippos','tce-wp-pkg','tce-wp-stampcfg','tce-wp-name','tce-logo','tce-logo-light','tce-wp-aplogo'],MKK=['tce-wpmk-tab','tce-wpmk-res','tce-wpmk-fmt','tce-wpmk-texts','tce-wpmk-custom'];
 const pfBtn=document.getElementById('rlPfBtn'),pf=document.getElementById('rlPf'),sel=document.getElementById('rlSel'),nm=document.getElementById('rlName'),msg=document.getElementById('rlMsg');
 const say=(t,err)=>{msg.textContent=t;msg.classList.toggle('err',!!err)};
 const all=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){return{}}};
