@@ -263,8 +263,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentEl
 mq.addEventListener&&mq.addEventListener('change',()=>{if(!mq.matches)set(false)});
 const st=document.createElement('style');st.textContent=`
 .mb-top,.mb-dim,.mb-rh{display:none}
-html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media (max-width:900px){input,select,textarea{font-size:16px!important}}
+html{touch-action:manipulation}
+@media (max-width:900px){aside.rail input,aside.rail select,aside.rail textarea,.modebar select,dialog input,dialog select,dialog textarea{font-size:16px!important}}
 @media (max-width:900px){
  .mb-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:900;margin:0 -20px 14px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:color-mix(in srgb,var(--bg,#F4F3EF) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
  .mb-ham{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
