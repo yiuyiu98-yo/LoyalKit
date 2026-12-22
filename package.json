@@ -1,12 +1,8 @@
 {
   "name": "loyalkit",
-  "version": "2.1.0",
   "private": true,
-  "description": "LoyalKit workbench + website scan & image storage (Vercel)",
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "@vercel/blob": ">=0.27.0"
-  }
+  "version": "1.0.0",
+  "description": "LoyalKit mockup with website scan API",
+  "engines": { "node": ">=18" },
+  "dependencies": { "@vercel/blob": ">=0.27.0" }
 }

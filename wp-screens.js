@@ -42,10 +42,12 @@ WP.bindUrl=(id,cb,say)=>{const i=document.getElementById(id),b=document.querySel
  b.addEventListener('click',go);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})};
 try{const v=localStorage.getItem('tce-wp-strip');if(v&&WP.okImgUrl(v))WP.stripOverride=v}catch(e){}
 /* ---------- QR ---------- */
-function qr(seed=3,n=25){let s=seed*7919+13;const r=()=>{s=(s*9301+49297)%233280;return s/233280};let d='';
+function qr(seed=3,n=25,rd=0){let s=seed*7919+13;const r=()=>{s=(s*9301+49297)%233280;return s/233280};let d='';
  const fd=(x,y)=>`M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5zM${x+2} ${y+2}h3v3h-3z`;
  const inF=(x,y)=>(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(inF(x,y))continue;if(r()>.52)d+=`M${x} ${y}h1v1h-1z`}
+ if(rd){const eye=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" rx="1.6" fill="none" stroke="#111" stroke-width="1"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".8" fill="#111"/>`;
+ return`<svg class="wp-qrs rd" viewBox="-1 -1 ${n+2} ${n+2}" aria-hidden="true"><rect x="-1" y="-1" width="${n+2}" height="${n+2}" rx="1.6" fill="#fff"/><path fill="#111" shape-rendering="crispEdges" d="${d}"/>${eye(0,0)}${eye(n-7,0)}${eye(0,n-7)}</svg>`}
  return`<svg class="wp-qrs" viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges" aria-hidden="true"><rect x="-1" y="-1" width="${n+2}" height="${n+2}" fill="#fff"/><path fill="#111" fill-rule="evenodd" d="${fd(0,0)}${fd(n-7,0)}${fd(0,n-7)}${d}"/></svg>`}
 
 /* ---------- shared chrome ---------- */
@@ -768,6 +770,7 @@ html[data-wpp="apple"] .rebuilt [data-plat="google"],html[data-wpp="google"] .re
 .wp-ap-st span.img{background:none;border:0;box-shadow:none}.wp-ap-st span.img img{width:43px;height:43px;object-fit:contain;display:block}.wp-ap-strip img{width:100%;height:100%;object-fit:cover;display:block}
 .wp-ap-row{display:flex;justify-content:space-between;padding:10px 14px 0}
 .wp-ap-qr{position:absolute;left:110.7px;top:331px;width:124.6px;height:119.3px;background:#fff}
+.wp .wp-ap-qr{border-radius:8px;overflow:hidden}.wp .wp-ap-qr .wp-qrs{border-radius:8px}
 .wp-qrs{display:block;width:100%;height:100%}
 /* Google Wallet (AOS-1B/1C/1D) */
 .wp-gw{font-family:Roboto,system-ui,sans-serif;color:#1F1F1F}.wp-gw>*{position:absolute}.wp-gw>.wp-asb{position:relative}

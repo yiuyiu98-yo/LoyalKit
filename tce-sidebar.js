@@ -156,6 +156,58 @@ const alApply=v=>{document.documentElement.style.setProperty('--ap-lgs',String(v
 alIn.addEventListener('input',()=>{const v=+alIn.value;try{localStorage.setItem(ALK,String(v))}catch(e){}alApply(v)});
 alApply(alGet());
 if(window.WP){const _rn2=WP.reloadName;WP.reloadName=()=>{alApply(alGet());_rn2&&_rn2()}}
+/* Apple Wallet card: logo version + text colours */
+(function(){
+const K='tce-wp-aptx';
+const lang=()=>{try{return localStorage.getItem('tce-lang')==='zh'?'zh':'en'}catch(e){return 'en'}};
+const T={en:{lg:'Card logo',dk:'Dark',lt:'Light',lh:'Light uses Logo Light, or a white version of Logo Dark.',tx:'Card text colour',fg:'Colour',lb:'Labels',auto:'Auto',ah:'Applies to all text on the card, labels included. Auto follows Brand colours.'},
+ zh:{lg:'卡面 Logo',dk:'Dark',lt:'Light',lh:'Light 會用 Logo Light；未上載就用 Logo Dark 嘅白色版。',tx:'卡面文字顏色',fg:'顏色',lb:'標籤',auto:'自動',ah:'套用到卡面所有文字，包括標籤。自動 = 跟品牌顏色。'}};
+const box=document.createElement('div');box.className='ap-tx';box.setAttribute('data-noi18n','');
+box.innerHTML='<span class="ap-h" data-t="lg"></span><div class="ap-seg" role="group"><button type="button" data-lv="dark" data-t="dk"></button><button type="button" data-lv="light" data-t="lt"></button></div><p class="hint" data-t="lh"></p>'+
+ '<span class="ap-h" data-t="tx"></span>'+['fg'].map(k=>'<div class="ap-row" data-k="'+k+'"><span class="ap-l" data-t="'+k+'"></span><input type="color" aria-label="'+k+'"><input type="text" class="ap-hex" maxlength="7" spellcheck="false"><button type="button" class="ap-auto" data-t="auto"></button></div>').join('')+'<p class="hint" data-t="ah"></p>';
+alBox.appendChild(box);
+const get=()=>{let o={};try{o=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}return Object.assign({lv:'dark',fg:null,lb:null},o)};
+const save=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+const okHex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
+const tok=k=>{const w=document.querySelector('#sx-ai2 .wp')||document.querySelector('.wp');if(!w)return '#000000';const v=getComputedStyle(w).getPropertyValue(k==='fg'?'--c-wallet-apple-fg':'--c-wallet-apple-label').trim();const m=v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return '#000000';return m[1].length===3?'#'+m[1].split('').map(c=>c+c).join(''):v};
+function tx(){const L=T[lang()];box.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[e.dataset.t])}
+function paint(){const o=get();box.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lv===o.lv)));
+ box.querySelectorAll('.ap-row').forEach(r=>{const k=r.dataset.k,v=o[k]||tok(k);r.querySelector('input[type=color]').value=v.toLowerCase();const h=r.querySelector('.ap-hex');if(document.activeElement!==h)h.value=v.toUpperCase();r.classList.toggle('is-auto',!o[k])})}
+function apply(){const o=get(),d=document.documentElement.style;o.fg?d.setProperty('--ap-fg',o.fg):d.removeProperty('--ap-fg');o.fg?d.setProperty('--ap-lb',o.fg):d.removeProperty('--ap-lb');
+ const lt=window.__logoLight||null,dk=window.__logoDarkSrc||window.__userLogo||null,light=o.lv==='light';
+ document.querySelectorAll('.wp-ap').forEach(ap=>{ap.classList.toggle('ap-lgw',light&&!lt);const img=ap.querySelector('.wp-ap-lg img');if(!img)return;const want=light&&lt?lt:dk;if(!want)return;const cur=img.dataset.trimOf||img.getAttribute('src');if(cur!==want){delete img.dataset.trimmed;img.setAttribute('src',want)}})}
+let at=0;const later=()=>{clearTimeout(at);at=setTimeout(()=>{apply();paint()},60)};
+box.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>{const o=get();o.lv=b.dataset.lv;save(o);apply();paint()}));
+box.querySelectorAll('.ap-row').forEach(r=>{const k=r.dataset.k,c=r.querySelector('input[type=color]'),h=r.querySelector('.ap-hex');
+ c.addEventListener('input',()=>{const o=get();o[k]=c.value;save(o);apply();paint()});
+ h.addEventListener('input',()=>{let v=h.value.trim();if(v&&v[0]!=='#')v='#'+v;if(okHex(v)){const o=get();o[k]=v;save(o);apply();paint()}});
+ h.addEventListener('blur',paint);
+ r.querySelector('.ap-auto').addEventListener('click',()=>{const o=get();o[k]=null;save(o);apply();paint()})});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='langSel')setTimeout(tx,0)});
+if(typeof window.render==='function'){const _r=window.render;window.render=function(){const x=_r.apply(this,arguments);try{later()}catch(e){}return x}}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&(n.matches('.wp-ap,.wp-ap-lg img,.screen')||n.querySelector&&n.querySelector('.wp-ap'))){later();return}}}).observe(document.body,{childList:true,subtree:true});
+if(window.WP){const _rn3=WP.reloadName;WP.reloadName=()=>{_rn3&&_rn3();later()}}
+const st=document.createElement('style');st.textContent=`
+.ap-tx{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.ap-tx .ap-h{font-size:13px;font-weight:600;color:var(--fg);margin-top:6px}
+.ap-tx .hint{margin:0}
+.ap-seg{display:inline-flex;align-self:flex-start;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.ap-seg button{font:inherit;font-size:12.5px;font-weight:500;min-height:30px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);cursor:pointer}
+.ap-seg button[aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.ap-row{display:grid;grid-template-columns:52px 34px 1fr auto;align-items:center;gap:8px}
+.ap-row .ap-l{font-size:12.5px;color:var(--fg)}
+.ap-row input[type=color]{width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.ap-row .ap-hex{font:13px var(--f-mono,monospace);min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft,#f4f3ef);color:var(--fg);min-width:0;width:100%}
+.ap-row .ap-auto{font:inherit;font-size:12px;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);cursor:pointer}
+.ap-row.is-auto .ap-auto{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.ap-row.is-auto .ap-hex{color:var(--muted)}
+.wp .wp-ap{color:var(--ap-fg,var(--c-wallet-apple-fg))}
+.wp .wp-ap .wp-ap-f small{color:var(--ap-lb,var(--c-wallet-apple-label))}
+.wp .wp-ap.ap-lgw .wp-ap-lg img{filter:brightness(0) invert(1)}
+`;document.head.appendChild(st);
+tx();later();setTimeout(later,800);
+})();
+
 
 /* sections */
 const SEC=[
